@@ -11,6 +11,9 @@ from PIL import Image
 from experiments.scenes import TASKS, WAIT_STEPS, Scene
 
 
+_IDENTITY = np.eye(3, dtype=np.float32)
+
+
 def prepare(directory: Path, seed: int, layouts_per_task: int):
     directory.mkdir(parents=True, exist_ok=False)
     rng = np.random.default_rng(seed)
@@ -90,4 +93,12 @@ def record_release(directory, folder, scene, renderer, episode_id, layout, instr
 
 def _frame(renderer, scene, path, camera):
     renderer.update_scene(scene.data, camera=camera)
+    # Free flight can leave a ~1e-18 rotation on an axis-aligned target.
+    # Mesa can shade it differently. Only snap the renderer's copy, never qpos.
+    target = scene.model.geom("target").id
+    for geom in renderer.scene.geoms[:renderer.scene.ngeom]:
+        if geom.objtype == mujoco.mjtObj.mjOBJ_GEOM and geom.objid == target:
+            if np.max(np.abs(geom.mat - _IDENTITY)) <= 1e-12:
+                geom.mat[:] = _IDENTITY
+            break
     Image.fromarray(renderer.render()).save(path)

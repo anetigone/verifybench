@@ -17,10 +17,10 @@ VerifyBench 检查机器人在一次释放后，能否根据画面决定继续�
 
 所有实验共用一个 Conda 环境。按[服务器指南](experiments/guardian/README.md)开头的 Bash 命令指定环境路径和 pip 源，再在服务器上用 MuJoCo 生成数据。Git 忽略 `.env`、模型、`data/` 和 `results/`，笔记中指向本地实验产物的链接在新仓库中暂时不可用。
 
-激活环境后，可在 Linux 服务器上运行测试。
+按指南安装 OSMesa 并激活环境后，可在 Linux 服务器上运行测试。
 
 ```bash
-export MUJOCO_GL=egl
+export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa
 python -m unittest discover -s experiments/tests -v
 ```
 

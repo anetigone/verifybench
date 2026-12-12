@@ -46,7 +46,9 @@ class MixedTests(unittest.TestCase):
 
         with TemporaryDirectory(dir=Path.cwd()) as temp, redirect_stdout(StringIO()):
             root = Path(temp) / "mixed"
-            prepare_mixed(root, 41, dev_pairs=1, test_pairs=1)
+            # Include 41-place_close-motion-0001, which exposed Mesa shading
+            # differences for roundoff-sized rotations in the post frame.
+            prepare_mixed(root, 41, dev_pairs=2, test_pairs=1)
             splits = read_splits(root, 1)
             self.assertEqual([len(splits[s]) for s in ("dev", "test", "stress")], [18, 18, 6])
             anonymous = Path(temp) / "guardian"

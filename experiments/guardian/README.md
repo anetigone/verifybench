@@ -1,6 +1,6 @@
 # 在服务器跑 Guardian
 
-在 VerifyBench 根目录用 Bash 执行。需要支持 BF16 的 NVIDIA GPU 和可用的 EGL。数据在服务器生成，不用上传本地文件或配置 API 密钥。
+在 VerifyBench 根目录用 Bash 执行。MuJoCo 用 CPU 离屏渲染，Guardian 推理用支持 BF16 的 NVIDIA GPU。无需上传本地数据或配置 API 密钥。
 
 ## 创建环境
 
@@ -24,8 +24,16 @@ python -m pip install -i "$PIP_SOURCE" \
 
 ## 生成数据
 
+在 AutoDL 的 Ubuntu 容器中，首次用 root 安装 OSMesa。已有 Conda 环境时直接从这里开始。
+
 ```bash
-export MUJOCO_GL=egl
+apt-get update && apt-get install -y --no-install-recommends libosmesa6
+```
+
+在运行 Python 前设置渲染后端。若之前遇到 `eglQueryString` 报错，下面的命令会覆盖旧的 EGL 设置。
+
+```bash
+export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa
 python -m experiments.mixed.generate --out data/mixed_v1
 python -m experiments.guardian.jobs export
 ```
